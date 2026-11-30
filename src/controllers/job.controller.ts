@@ -1,18 +1,18 @@
 import { Request, Response, NextFunction } from "express";
-import prisma from "../config/prisma";
-import { z } from "zod";
 import { Prisma } from "@prisma/client";
+import { z } from "zod";
+import prisma from "../config/prisma";
+import {
+  sendApplicationNotification,
+  sendJobOfferEmail,
+} from "../services/email.service";
+import { getCache, setCache, deleteCache } from "../utils/cache";
+import { rankJobsForCandidate } from "../utils/matching";
 
 const swipeSchema = z.object({
   job_id: z.string(),
   direction: z.enum(["left", "right"]),
 });
-
-import { getCache, setCache, deleteCache } from "../utils/cache";
-import {
-  sendApplicationNotification,
-  sendJobOfferEmail,
-} from "../services/email.service";
 
 export const getFeed = async (
   req: Request,
@@ -50,67 +50,15 @@ export const getFeed = async (
       take: 200, // Increased pool for better splitting
     });
 
-    const userSkillNames = new Set(
-      user.skills.map((s) => s.name.toLowerCase()),
+    const userConstraints =
+      (user.constraints_json as Record<string, unknown>) || {};
+    const { recommended, remaining } = rankJobsForCandidate(
+      jobsPool,
+      user.skills.map((s) => s.name),
+      userConstraints,
     );
 
-    // Helper to check constraints deeply
-    const isConstraintMatch = (userValue: any, jobValue: any): boolean => {
-      if (jobValue === undefined) return true;
-      if (userValue === jobValue) return true;
-      if (Array.isArray(userValue) && Array.isArray(jobValue)) {
-        if (userValue.length !== jobValue.length) return false;
-        return userValue.every((v, i) => v === jobValue[i]);
-      }
-      return false;
-    };
-
-    const constraintMatches: any[] = [];
-    const nonMatches: any[] = [];
-
-    jobsPool.forEach((job) => {
-      const userC = (user.constraints_json as Record<string, any>) || {};
-      const jobC = (job.constraints_json as Record<string, any>) || {};
-
-      let matchesConstraints = true;
-      for (const key in userC) {
-        if (!isConstraintMatch(userC[key], jobC[key])) {
-          matchesConstraints = false;
-          break;
-        }
-      }
-
-      // Calculate score (skill overlap)
-      let score = 0;
-      job.skills_required.forEach((s: string) => {
-        if (userSkillNames.has(s.toLowerCase())) score += 1;
-      });
-
-      if (matchesConstraints) {
-        constraintMatches.push({ job, score });
-      } else {
-        nonMatches.push(job);
-      }
-    });
-
-    // Sort constraint matches by score
-    constraintMatches.sort((a, b) => b.score - a.score);
-
-    // Decide how many to put in "Recommended" (jobs)
-    // Primary: those with positive score
-    // Fallback: top 15 if no positive scores exist
-    let splitIndex = constraintMatches.filter((m) => m.score > 0).length;
-    if (splitIndex === 0 && constraintMatches.length > 0) {
-      splitIndex = Math.min(constraintMatches.length, 15);
-    }
-
-    const recommendedItems = constraintMatches.slice(0, splitIndex);
-    const remainingItems = [
-      ...constraintMatches.slice(splitIndex).map((m) => m.job),
-      ...nonMatches,
-    ];
-
-    const formatJob = (job: any) => ({
+    const formatJob = (job: (typeof jobsPool)[number]) => ({
       id: job.id,
       problem_statement: job.problem_statement,
       expectations: job.expectations,
@@ -129,8 +77,8 @@ export const getFeed = async (
     });
 
     const response = {
-      jobs: recommendedItems.map((r) => formatJob(r.job)),
-      all: remainingItems.map((job) => formatJob(job)),
+      jobs: recommended.map((r) => formatJob(r.job)),
+      all: remaining.map((job) => formatJob(job)),
     };
 
     // Cache for 60 seconds
