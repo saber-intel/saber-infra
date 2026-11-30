@@ -1,15 +1,7 @@
-# SABER - Intent-Based Job Matching Platform
+# Saber Infra
 
-
-[![Periodical Signal Refresh](https://github.com/sreecharan-desu/SABER/actions/workflows/signal-refresh.yml/badge.svg)](https://github.com/sreecharan-desu/SABER/actions/workflows/signal-refresh.yml)
-[![AI Recommendation Cron](https://github.com/sreecharan-desu/SABER/actions/workflows/ai-cron.yml/badge.svg)](https://github.com/sreecharan-desu/SABER/actions/workflows/ai-cron.yml)
-
-![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-Upstash-DC382D?style=for-the-badge&logo=redis&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white)
+[![CI](https://github.com/saber-intel/saber-infra/actions/workflows/ci.yml/badge.svg)](https://github.com/saber-intel/saber-infra/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > **Privacy-Preserving Career Matching**
 > *Connecting candidates with opportunities based on intent, not just keywords. Mutual matching with identity protection until both parties express interest.*
