@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "dev": "nodemon src/server.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/server.js",
@@ -12,11 +12,12 @@
     "db:clean": "ts-node scripts/db-clean.ts",
     "db:backup": "ts-node scripts/backup-database.ts",
     "db:reset": "prisma migrate reset --force",
-    "db:fresh": "npm run db:backup && npm run db:reset"
+    "db:fresh": "npm run db:backup && npm run db:reset",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "@prisma/client": "^6.0.0",
@@ -62,7 +63,8 @@
     "nodemon": "^3.1.11",
     "prisma": "^6.0.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
   },
   "overrides": {
     "path-to-regexp": "^6.3.0",
